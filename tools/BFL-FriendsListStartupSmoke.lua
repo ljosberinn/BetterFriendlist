@@ -874,6 +874,8 @@ do
 	equal(reads, readsAtClose, "A closed frame cancels the rest of the roster reads")
 	check(context.list.chunkedFriendsListUpdate == nil and #context.list.friendsList == 0,
 		"Cancellation releases the worker and keeps the previous snapshot")
+	check(context.list.chunkedFriendsListBuffer == nil and context.list.chunkedBNetIndexBuffer == nil,
+		"Cancellation on a closed frame drops the partial spare roster")
 
 	context.setShown(true)
 	context.hooks.OnShow()
@@ -885,6 +887,28 @@ do
 		timerIndex = timerIndex + 1
 	end
 	equal(visibleCount(context), #large, "Reopening publishes a complete roster")
+	check(context.list.chunkedFriendsListBuffer ~= nil, "An open frame keeps the spare roster for reuse")
+
+	context.list:ReleaseInactiveRoster()
+	check(context.list.chunkedFriendsListBuffer ~= nil, "An open frame never drops the spare roster")
+	context.setShown(false)
+	context.list:ReleaseInactiveRoster()
+	check(context.list.chunkedFriendsListBuffer == nil and context.list.chunkedBNetIndexBuffer == nil,
+		"Closing drops the spare roster")
+	equal(#context.list.friendsList, #large, "Closing keeps the published roster")
+	check(context.list.bnetFriendsByIndex[1] ~= nil, "Closing keeps the published Battle.net index")
+
+	context.setShown(true)
+	local rebuildStart = #context.timers + 1
+	context.list:UpdateFriendsList()
+	timerIndex = rebuildStart
+	while timerIndex <= #context.timers do
+		check(timerIndex < rebuildStart + 100, "Rebuild after release completes in bounded next-frame work")
+		local timer = context.timers[timerIndex]
+		if not timer.cancelled and timer.delay == 0 then timer.callback() end
+		timerIndex = timerIndex + 1
+	end
+	equal(visibleCount(context), #large, "A rebuild after release publishes a complete roster")
 end
 do
 	local accounts = {}

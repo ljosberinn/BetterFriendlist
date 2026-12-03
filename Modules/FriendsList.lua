@@ -5636,6 +5636,16 @@ local function CanRunChunkedFriendsListUpdate()
 		and C_Timer.After
 end
 
+-- Chunked updates double-buffer the roster. Once a scan is published, the spare
+-- buffer only pins the previous scan's API tables, so a closed window drops it.
+function FriendsList:ReleaseInactiveRoster()
+	if self.chunkedFriendsListUpdate or (BetterFriendsFrame and BetterFriendsFrame:IsShown()) then
+		return
+	end
+	self.chunkedFriendsListBuffer = nil
+	self.chunkedBNetIndexBuffer = nil
+end
+
 local function ResumeChunkedFriendsListUpdate(self, updateThread, ignoreVisibility, snapshotPublished)
 	if self.chunkedFriendsListUpdate ~= updateThread then
 		return
@@ -5647,6 +5657,7 @@ local function ResumeChunkedFriendsListUpdate(self, updateThread, ignoreVisibili
 		isUpdatingFriendsList = false
 		self:ClearPendingUpdate()
 		needsRenderOnShow = true
+		self:ReleaseInactiveRoster()
 		return
 	end
 
@@ -5661,6 +5672,7 @@ local function ResumeChunkedFriendsListUpdate(self, updateThread, ignoreVisibili
 	if coroutine.status(updateThread) == "dead" then
 		self.chunkedFriendsListUpdate = nil
 		self.chunkedFriendsListIgnoreVisibility = nil
+		self:ReleaseInactiveRoster()
 		return
 	end
 

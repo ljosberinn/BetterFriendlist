@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T22:24:10.9015943+01:00",
+  "generatedAt": "2026-12-03T01:15:40.8590964+01:00",
   "source": "Utils/pre-commit-check.py",
   "warningCount": 697,
   "warnings": [
@@ -666,14 +666,14 @@
     {
       "Type": "DEBUG-PRINT",
       "Path": "FriendsList.lua",
-      "Line": 10790,
-      "Signature": "DEBUG-PRINT|FriendsList.lua|10790"
+      "Line": 10802,
+      "Signature": "DEBUG-PRINT|FriendsList.lua|10802"
     },
     {
       "Type": "DEBUG-PRINT",
       "Path": "FriendsList.lua",
-      "Line": 10849,
-      "Signature": "DEBUG-PRINT|FriendsList.lua|10849"
+      "Line": 10861,
+      "Signature": "DEBUG-PRINT|FriendsList.lua|10861"
     },
     {
       "Type": "DEBUG-PRINT",

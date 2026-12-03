@@ -2022,6 +2022,8 @@
 				BetterFriendsFrame_OnSearchHide()
 				-- Fix #81: Reset bottom tab to Friends so reopen doesn't get stuck on Who/Quick Join
 				self.selectedTab = 1
+				local friendsList = BFL:GetModule("FriendsList")
+				if friendsList then friendsList:ReleaseInactiveRoster() end
 			</OnHide>
 			<OnDragStart>
 				self:StartMoving()
